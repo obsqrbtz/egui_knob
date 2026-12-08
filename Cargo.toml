@@ -1,11 +1,10 @@
 [package]
 name = "egui_knob"
-version = "0.6.4"
+version = "0.6.5"
 edition = "2024"
 rust-version = "1.95"
 authors = ["Daniel Dada"]
 description = "A simple knob widget for egui"
-homepage = "https://github.com/obsqrbtz/egui_knob"
 repository = "https://github.com/obsqrbtz/egui_knob"
 documentation = "https://docs.rs/egui_knob"
 readme = "README.md"
@@ -22,7 +21,7 @@ name = "example_knob"
 path = "examples/example_knob.rs"
 
 [dependencies]
-egui = "0.37"
+egui = "0.38"
 
 [dev-dependencies]
-eframe = { version = "0.37", features = ["default_fonts"] }
+eframe = { version = "0.38", features = ["default_fonts"] }

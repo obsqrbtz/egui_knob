@@ -19,6 +19,7 @@ A simple, customizable knob widget for egui.
 - Background arc with filled segments
 - Adjustable drag sensitivity
 - Logarithmic scaling
+- Circular drag mode
 
 ## Installation
 
@@ -125,6 +126,13 @@ Knob::new(&mut value, 0.0, 1.0, KnobStyle::Wiper)
 // Enable logarithmic scaling
 Knob::new(&mut value, 0.0, 1.0, KnobStyle::Wiper)
     .with_logarithmic_scaling();
+```
+
+#### Circular Drag
+```rust
+// Rotate the knob by moving the pointer around its center.
+Knob::new(&mut value, 0.0, 1.0, KnobStyle::Wiper)
+    .with_circular_drag();
 ```
 
 ## Running demo app

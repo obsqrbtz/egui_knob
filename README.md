@@ -33,7 +33,7 @@ edition = "2024"
 
 [dependencies]
 egui = "0.38"
-egui_knob = "0.6.5"
+egui_knob = "0.6.6"
 eframe = "0.38"
 ```
 

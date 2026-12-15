@@ -2,7 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.6.3]
+## [0.6.6]
+
+### 🚀 Features
+
+- added `with_circular_drag` option ([#PR30](https://github.com/obsqrbtz/egui_knob/pull/30) by [Kirill Abrokov](https://github.com/abrokov))
+
+### 🐛 Fixes
+
+- fixed broken `with_label_format` doctest
+
+## [0.6.5]
+
+### 🛠 Maintenance
+
+- bumped egui to 0.38
+
+## [0.6.4]
 
 ### 🛠 Maintenance
 

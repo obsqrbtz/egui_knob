@@ -19,6 +19,7 @@ pub struct KnobConfig {
     pub(crate) reset_value: Option<f32>,
     pub(crate) allow_scroll: bool,
     pub(crate) logarithmic_scaling: bool,
+    pub(crate) circular_drag: bool,
 }
 
 impl KnobConfig {
@@ -42,6 +43,7 @@ impl KnobConfig {
             reset_value: None,
             allow_scroll: false,
             logarithmic_scaling: false,
+            circular_drag: false,
         }
     }
 }

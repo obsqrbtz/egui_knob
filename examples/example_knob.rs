@@ -22,6 +22,7 @@ struct KnobDemo {
     show_filled: bool,
     use_step: bool,
     logarithmic_scaling: bool,
+    circular_drag: bool,
     knob_color: egui::Color32,
     line_color: egui::Color32,
     text_color: egui::Color32,
@@ -35,6 +36,7 @@ impl Default for KnobDemo {
             show_filled: true,
             use_step: false,
             logarithmic_scaling: false,
+            circular_drag: false,
             knob_color: egui::Color32::DARK_GRAY,
             line_color: egui::Color32::LIGHT_BLUE,
             text_color: egui::Color32::WHITE,
@@ -53,6 +55,7 @@ impl eframe::App for KnobDemo {
             ui.checkbox(&mut self.show_filled, "Filled segment");
             ui.checkbox(&mut self.use_step, "Step");
             ui.checkbox(&mut self.logarithmic_scaling, "Logarithmic");
+            ui.checkbox(&mut self.circular_drag, "Circular drag");
         });
 
         ui.horizontal(|ui| {
@@ -97,6 +100,9 @@ impl eframe::App for KnobDemo {
 
                         if self.logarithmic_scaling {
                             knob = knob.with_logarithmic_scaling();
+                        }
+                        if self.circular_drag {
+                            knob = knob.with_circular_drag();
                         }
 
                         if *label == "Custom Fill" {

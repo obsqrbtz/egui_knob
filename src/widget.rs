@@ -200,6 +200,30 @@ impl<'a> Knob<'a> {
         self.config.logarithmic_scaling = true;
         self
     }
+
+    /// Enables circular dragging: the knob follows the pointer's angular movement
+    /// around its center instead of vertical dragging.
+    ///
+    /// The angular sensitivity follows the sweep range: with the default 270°
+    /// sweep, a 270° pointer rotation changes the value by the full range.
+    /// Combine with [`Self::with_sweep_range`] to get a multi-turn knob.
+    ///
+    /// Angular movement is not scaled by [`Self::with_drag_sensitivity`].
+    ///
+    /// # Example
+    /// ```no_run
+    /// # use egui_knob::{Knob, KnobStyle};
+    /// # fn demo(ui: &mut egui::Ui, value: &mut f32) {
+    /// ui.add(
+    ///     Knob::new(value, 0.0, 100.0, KnobStyle::Wiper)
+    ///         .with_circular_drag(),
+    /// );
+    /// # }
+    /// ```
+    pub fn with_circular_drag(mut self) -> Self {
+        self.config.circular_drag = true;
+        self
+    }
 }
 
 fn value_to_raw(value: f32, min: f32, max: f32, logarithmic: bool) -> f32 {
@@ -277,19 +301,53 @@ impl Widget for Knob<'_> {
             })
             .unwrap_or(raw);
 
+        let center = renderer.calculate_knob_rect(rect).center();
+        let angle_state_id = response.id.with("circular_drag_angle");
+        let circular_drag_dead_zone = self.config.size * 0.15;
+
+        if response.drag_started() {
+            ui.data_mut(|data| data.remove::<f32>(angle_state_id));
+        }
+
         if response.dragged() {
-            let mut sensitivity = self.config.drag_sensitivity;
+            if self.config.circular_drag {
+                if let Some(pointer_pos) = response.interact_pointer_pos() {
+                    let d = pointer_pos - center;
+                    if d.length() < circular_drag_dead_zone {
+                        ui.data_mut(|data| data.remove::<f32>(angle_state_id));
+                    } else {
+                        let current_angle = d.y.atan2(d.x);
 
-            if let Some(step) = step.filter(|step| step.is_finite() && *step > 0.0) {
-                let one_step =
-                    (value_to_raw(*self.value + step, min, max, logarithmic) - raw).abs();
-                if one_step > 0.0 {
-                    sensitivity = sensitivity.min(one_step);
+                        if let Some(prev_angle) =
+                            ui.data(|data| data.get_temp::<f32>(angle_state_id))
+                        {
+                            let angle_delta = (current_angle - prev_angle + std::f32::consts::PI)
+                                .rem_euclid(std::f32::consts::TAU)
+                                - std::f32::consts::PI;
+                            let range = self.config.max_angle - self.config.min_angle;
+
+                            if range > 1e-6 && angle_delta != 0.0 {
+                                raw = (base + angle_delta / range).clamp(0.0, 1.0);
+                                moved = true;
+                            }
+                        }
+                        ui.data_mut(|data| data.insert_temp(angle_state_id, current_angle));
+                    }
                 }
-            }
+            } else {
+                let mut sensitivity = self.config.drag_sensitivity;
 
-            raw = (base - response.drag_delta().y * sensitivity).clamp(0.0, 1.0);
-            moved = true;
+                if let Some(step) = step.filter(|step| step.is_finite() && *step > 0.0) {
+                    let one_step =
+                        (value_to_raw(*self.value + step, min, max, logarithmic) - raw).abs();
+                    if one_step > 0.0 {
+                        sensitivity = sensitivity.min(one_step);
+                    }
+                }
+
+                raw = (base - response.drag_delta().y * sensitivity).clamp(0.0, 1.0);
+                moved = true;
+            }
         } else if response.hovered() & self.config.allow_scroll
             && let Some(scoll) = ui.input(|input| {
                 input.events.iter().find_map(|e| match e {
@@ -320,7 +378,10 @@ impl Widget for Knob<'_> {
         }
 
         if response.drag_stopped() {
-            ui.ctx().data_mut(|data| data.remove::<f32>(response.id));
+            ui.ctx().data_mut(|data| {
+                data.remove::<f32>(response.id);
+                data.remove::<f32>(response.id.with("circular_drag_angle"));
+            });
         }
 
         if response.double_clicked()
@@ -335,8 +396,6 @@ impl Widget for Knob<'_> {
 
         let raw = value_to_raw(*self.value, self.min, self.max, logarithmic).clamp(0.0, 1.0);
 
-        let knob_rect = renderer.calculate_knob_rect(rect);
-        let center = knob_rect.center();
         let radius = self.config.size / 2.0;
 
         let updated_renderer =

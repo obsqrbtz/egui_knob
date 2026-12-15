@@ -143,11 +143,13 @@ impl<'a> Knob<'a> {
     ///
     /// # Example
     /// ```no_run
-    /// use egui_knob::{Knob, KnobStyle};
+    /// # use egui_knob::{Knob, KnobStyle};
+    /// # fn demo(ui: &mut egui::Ui, value: &mut f32) {
     /// ui.add(
-    ///     Knob::new(&mut value, 0.0, 1.0, KnobStyle::Wiper)
-    ///         .with_label_format(|v| format!("{:.1}%", v * 100.0))
+    ///     Knob::new(value, 0.0, 1.0, KnobStyle::Wiper)
+    ///         .with_label_format(|v| format!("{:.1}%", v * 100.0)),
     /// );
+    /// # }
     /// ```
     pub fn with_label_format(mut self, format: impl Fn(f32) -> String + 'static) -> Self {
         self.config.label_format = Box::new(format);
